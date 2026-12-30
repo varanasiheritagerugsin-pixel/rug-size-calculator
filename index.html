@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rug Size Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#f5f2eb;color:#292721;margin:0;padding:24px}
+main{max-width:500px;margin:auto;background:white;padding:24px;border-radius:18px;box-shadow:0 8px 30px #0001}
+h1{font-size:27px;margin-top:0}label{display:block;margin-top:16px;font-weight:600}
+input,select,button{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;font:inherit}
+button{background:#234b3d;color:white;cursor:pointer;margin-top:20px;border:0}
+#result{margin-top:20px;padding:16px;background:#edf5ef;border-radius:8px;white-space:pre-line}small{color:#666}
+</style>
+</head>
+<body>
+<main>
+<h1>Rug Size Calculator</h1>
+<p>Estimate rug area and price for any space.</p>
+<form id="calculator">
+<label for="shape">Shape</label>
+<select id="shape"><option value="rectangle">Rectangle</option><option value="runner">Runner</option><option value="round">Round</option></select>
+<label for="width" id="widthLabel">Width (ft)</label>
+<input id="width" type="number" min="0.01" step="any" required>
+<div id="lengthBox"><label for="length">Length (ft)</label><input id="length" type="number" min="0.01" step="any" required></div>
+<label for="rate">Price per square foot</label>
+<input id="rate" type="number" min="0" step="any" required>
+<label for="currency">Currency</label>
+<select id="currency"><option>INR</option><option>USD</option><option>GBP</option><option>EUR</option><option>AED</option></select>
+<button type="submit">Calculate</button>
+</form>
+<div id="result" role="status" aria-live="polite">Enter dimensions to calculate.</div>
+<p><small>Estimates exclude shipping, taxes and custom charges.</small></p>
+</main>
+<script>
+const shape=document.getElementById('shape');
+const length=document.getElementById('length');
+shape.addEventListener('change',()=>{
+ const round=shape.value==='round';
+ document.getElementById('widthLabel').textContent=round?'Diameter (ft)':'Width (ft)';
+ document.getElementById('lengthBox').hidden=round;
+ length.disabled=round;
+});
+document.getElementById('calculator').addEventListener('submit',e=>{
+ e.preventDefault();
+ const width=Number(document.getElementById('width').value);
+ const rate=Number(document.getElementById('rate').value);
+ const area=shape.value==='round'?Math.PI*(width/2)**2:width*Number(length.value);
+ const currency=document.getElementById('currency').value;
+ const total=area*rate;
+ document.getElementById('result').textContent=Number.isFinite(total)?`Area: ${area.toFixed(2)} sq ft\nArea: ${(area*0.09290304).toFixed(2)} sq m\nEstimated price: ${new Intl.NumberFormat('en',{style:'currency',currency}).format(total)}`:'Please enter valid dimensions and price.';
+});
+</script>
+</body>
+</html>
